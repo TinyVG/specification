@@ -11,6 +11,8 @@ IMAGES=\
 	graphics/draw-line-loop.pdf \
 	graphics/draw-line-strip.pdf \
 	graphics/draw-lines.pdf \
+	graphics/line-caps.pdf \
+	graphics/line-joins.pdf \
 	design/logo.pdf
 
 all: specification.pdf specification.md specification.txt

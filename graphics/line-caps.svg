@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="270" height="130" viewBox="0 0 270 130">
+  <!-- The same line, 30 wide, from (40, y) to (200, y): with butt caps, then with round caps. Both end at the end points. -->
+  <g style="fill:none;stroke:#999999;stroke-width:1;stroke-dasharray:4,3;">
+    <line x1="40" y1="5" x2="40" y2="120"/>
+    <line x1="200" y1="5" x2="200" y2="120"/>
+  </g>
+  <rect style="fill:#CCCCCC;stroke:none;" x="40" y="20" width="160" height="30"/>
+  <path style="fill:#CCCCCC;stroke:none;" d="M55,75 H185 A15,15 0 0 1 185,105 H55 A15,15 0 0 1 55,75 Z"/>
+  <g style="fill:none;stroke:#333333;stroke-width:1.5;">
+    <line x1="40" y1="35" x2="200" y2="35"/>
+    <line x1="40" y1="90" x2="200" y2="90"/>
+  </g>
+  <g style="fill:#333333;stroke:none;">
+    <circle cx="40" cy="35" r="3"/>
+    <circle cx="200" cy="35" r="3"/>
+    <circle cx="40" cy="90" r="3"/>
+    <circle cx="200" cy="90" r="3"/>
+  </g>
+  <g style="fill:#333333;font-family:sans-serif;font-size:14px;">
+    <text x="215" y="40">butt</text>
+    <text x="215" y="95">round</text>
+  </g>
+</svg>
