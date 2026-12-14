@@ -7,7 +7,7 @@ This format is meant for debugging/development and is not required to be impleme
 ## Structure
 
 ```lisp
-(tvg 1
+(tvg <version>
   (<width> <height> <scale> <format> <precision>)
   (
     (r g b)
@@ -128,6 +128,19 @@ This format is meant for debugging/development and is not required to be impleme
   )
 )
 ```
+
+### Line Width
+
+In version 2 files, the `<line_width>` of each command is followed by the line cap, the line join and the dash pattern:
+
+```lisp
+<line_width> <line_cap> <line_join> solid
+<line_width> <line_cap> <line_join> <dash_pattern> <dash_length>
+```
+
+`<line_cap>` is either `round` or `butt`, and `<line_join>` is either `round` or `miter`. A solid line is followed by `solid`. A dashed line is followed by its `<dash_pattern>`, six `0` or `1` characters in drawing order where `1` draws a cell and `0` leaves a gap, and `<dash_length>`, the length of the whole pattern. For example, `4 butt round 110000 12` draws flat dashes that are 4 units long, with gaps of 8 units. Version 1 files only have `<line_width>`, as their lines are always solid and round.
+
+The line widths of path nodes have no cap, join or dash pattern.
 
 ### Path Nodes
 

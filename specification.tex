@@ -206,6 +206,7 @@ the more important priority.
   \item Linear 2-point gradient
   \item Radial 2-point gradient
   \end{itemize}
+\item Round or butt line caps, round or miter line joins, and dashed lines
 \item Dense encoding, there are near zero padding bits and every byte is used as good as possible.
 \end{itemize}
 
@@ -283,7 +284,7 @@ Field & Type & Description \\
 \midrule
 \endhead
 magic & \texttt{{[}2{]}u8} & Must be \texttt{\{\ 0x72,\ 0x56\ \}} \\
-version & \texttt{u8} & Must be \texttt{1}. For future versions, this field might decide how the rest of the format looks like. \\
+version & \texttt{u8} & Must be \texttt{1} or \texttt{2}. Version 2 adds \link{line-shape}{\texttt{LineShape}} to every command that draws lines. For future versions, this field might decide how the rest of the format looks like. \\
 scale & \texttt{u4} & Defines the number of fraction bits in a \link{units}{\texttt{Unit}} value. \\
 color\_encoding & \texttt{u2} & Defines the type of color information that is used in the \link{color-table}{color table}. \\
 coordinate\_range & \texttt{u2} & Defines the number of total bits in a \link{units}{\texttt{Unit}} value and thus the overall precision of the file. \\
@@ -708,6 +709,7 @@ Field & Type & Description \\
 line\_count & \link{varuint}{\texttt{VarUInt}}     & The number of rectangles. This value is offset by 1. \\
 line\_style & \texttt{Style(prim\_style\_kind)}    & The style that is used to draw the all rectangles. \\
 line\_width & \texttt{Unit}                        & The width of the line. \\
+line\_shape & \link{line-shape}{\texttt{LineShape}} & Since version 2. The caps, joins and dashes of the line. \\
 lines       & \texttt{{[}line\_count\ +\ 1{]}Line} & The list of lines. \\
 \bottomrule
 \end{longtable}
@@ -744,6 +746,7 @@ Field & Type & Description \\
 point\_count & \link{varuint}{\texttt{VarUInt}}       & The number of points. This value is offset by 1. \\
 line\_style  & \texttt{Style(prim\_style\_kind)}      & The style that is used to draw the all rectangles. \\
 line\_width  & \texttt{Unit}                          & The width of the line. \\
+line\_shape & \link{line-shape}{\texttt{LineShape}} & Since version 2. The caps, joins and dashes of the line. \\
 points       & \texttt{{[}point\_count\ +\ 1{]}Point} & The points of the polygon. \\
 \bottomrule
 \end{longtable}
@@ -772,6 +775,7 @@ Field & Type & Description \\
 point\_count & \link{varuint}{\texttt{VarUInt}}       & The number of points. This value is offset by 1. \\
 line\_style  & \texttt{Style(prim\_style\_kind)}      & The style that is used to draw the all rectangles. \\
 line\_width  & \texttt{Unit}                          & The width of the line. \\
+line\_shape & \link{line-shape}{\texttt{LineShape}} & Since version 2. The caps, joins and dashes of the line. \\
 points       & \texttt{{[}point\_count\ +\ 1{]}Point} & The points of the line strip. \\
 \bottomrule
 \end{longtable}
@@ -799,6 +803,7 @@ Field & Type & Description \\
 segment\_count & \link{varuint}{\texttt{VarUInt}}    & The number of segments in the path. This value is offset by 1. \\
 line\_style    & \texttt{Style(prim\_style\_kind)}   & The style that is used to draw the all rectangles. \\
 line\_width    & \texttt{Unit}                       & The width of the line. \\
+line\_shape & \link{line-shape}{\texttt{LineShape}} & Since version 2. The caps, joins and dashes of the line. \\
 path           & \texttt{Path(segment\_count\ +\ 1)} & A path with \texttt{segment\_count} segments. \\
 \bottomrule
 \end{longtable}
@@ -821,6 +826,7 @@ sec\_style\_kind & \texttt{u2}                        & The secondary style used
 fill\_style      & \texttt{Style(prim\_style\_kind)}  & The style that is used to fill the polygon. \\
 line\_style      & \texttt{Style(sec\_style\_kind)}   & The style that is used to draw the outline of the polygon. \\
 line\_width      & \texttt{Unit}                      & The width of the line. \\
+line\_shape & \link{line-shape}{\texttt{LineShape}} & Since version 2. The caps, joins and dashes of the line. \\
 points           & \texttt{{[}point\_count+1{]}Point} & The set of points of this polygon. \\
 \bottomrule
 \end{longtable}
@@ -850,6 +856,7 @@ sec\_style\_kind & \texttt{u2}                           & The secondary style u
 fill\_style      & \texttt{Style(prim\_style\_kind)}     & The style that is used to fill the polygon. \\
 line\_style      & \texttt{Style(sec\_style\_kind)}      & The style that is used to draw the outline of the polygon. \\
 line\_width      & \texttt{Unit}                         & The width of the line. \\
+line\_shape & \link{line-shape}{\texttt{LineShape}} & Since version 2. The caps, joins and dashes of the line. \\
 rectangles       & \texttt{{[}rect\_count+1{]}Rectangle} & The list of rectangles to be drawn. \\
 \bottomrule
 \end{longtable}
@@ -881,6 +888,7 @@ sec\_style\_kind & \texttt{u2}                       & The secondary style used 
 fill\_style      & \texttt{Style(prim\_style\_kind)} & The style that is used to fill the polygon. \\
 line\_style      & \texttt{Style(sec\_style\_kind)}  & The style that is used to draw the outline of the polygon. \\
 line\_width      & \texttt{Unit}                     & The width of the line. \\
+line\_shape & \link{line-shape}{\texttt{LineShape}} & Since version 2. The caps, joins and dashes of the line. \\
 path             & \texttt{Path(segment\_count+1)}   & The path that should be drawn. \\
 \bottomrule
 \end{longtable}
@@ -1011,6 +1019,38 @@ not in the circle itself, the color at \texttt{color\_index\_1} is
 always taken.
 
 See the \hypertarget{color-interpolation}{Color Interpolation} chapter on how to perform the color interpolation in detail.
+
+\hypertarget{line-shape}{\subsection{\texorpdfstring{\texttt{LineShape}}{LineShape}}\label{line-shape}}
+
+Since version 2, every command that draws a line encodes the caps, joins and dashes of that line, in a single byte followed by a length. In the byte, the first field is the least significant bit:
+
+\begin{longtable}[]{@{}p{1in}p{0.5in}p{4.5in}@{}}
+\toprule
+Field & Type & Description \\
+\midrule
+\endhead
+line\_cap  & \texttt{u1} & \texttt{0} for round caps, \texttt{1} for butt caps. \\
+line\_join & \texttt{u1} & \texttt{0} for round joins, \texttt{1} for miter joins. \\
+dash\_pattern & \texttt{u6} & The dash pattern. All ones for a solid line. \\
+\bottomrule
+\end{longtable}
+
+The byte is always followed by the dash length:
+
+\begin{longtable}[]{@{}p{1in}p{0.5in}p{4.5in}@{}}
+\toprule
+Field & Type & Description \\
+\midrule
+\endhead
+dash\_length & \link{units}{\texttt{Unit}} & The length of the whole dash pattern. Must be positive for a dashed line, and \texttt{0} for a solid line; a parser must reject any other value. \\
+\bottomrule
+\end{longtable}
+
+The \texttt{dash\_pattern} splits \texttt{dash\_length} into 6 cells of equal length, in order from its least significant bit to its most significant bit. A \texttt{1} bit draws its cell and a \texttt{0} bit leaves it as a gap. For example, a pattern that is written as \texttt{110000} in drawing order, which is the value \texttt{0b000011}, draws a dash for a third of the pattern and then leaves a gap for the rest. A pattern of all zeros is invalid; a parser must reject it.
+
+Version 1 files have no \texttt{LineShape}, all of their lines are solid and have round joins, and their ends are rounded like SVG's round caps: as round caps on a line that is extended by half of the line width at each open end.
+
+How caps, joins and dashes are drawn is defined in \link{line-rendering}{Line Rendering}.
 
 \hypertarget{pathsegment_count}{\subsection{\texorpdfstring{\texttt{Path(segment\_count)}}{Path(segment\_count)}}\label{pathsegment_count}}
 
@@ -1337,7 +1377,41 @@ lerp(a, b, float f) {
 
 \hypertarget{line-rendering}{\subsection{Line Rendering}\label{line-rendering}}
 
-Lines are rendered with round line caps and use a total width. Lines in TinyVG can be seen as the Minkowski sum of a sphere with the line width a diameter and the line itself.
+Lines use a total width that is centered on the line. A line is made of straight segments between its points, and of the curves and arcs of paths. Each segment covers the area that is at most half of the line width away from it, with flat ends. A renderer may approximate curves and arcs with short straight segments, as long as the result looks the same. Where two segments meet, a \emph{join} fills the gap on the outer side of the turn, and each open end of a line gets a \emph{cap}. The \link{line-shape}{\texttt{LineShape}} selects them:
+
+\begin{itemize}
+\item A \textbf{round cap} rounds off the end of the line with a half circle that has the line width as its diameter, and that ends right at the end point: the line is shortened by half of the line width, measured along its segments, and the half circle is centered on its new end. So a line with round caps covers the same length as with butt caps. A line that is shorter than its line width, between its open ends, is drawn as a circle with the line width as its diameter, centered on the middle of the line.
+\item A \textbf{butt cap} ends the line flat, right at its end point.
+\item A \textbf{round join} is a circle with the line width as its diameter, centered on the point where the segments meet.
+\item A \textbf{miter join} extends the outer edges of both segments until they meet. If the miter length, the distance between the inner and the outer corner of the join, would be more than 4 times the line width, the join is beveled instead: the gap is filled with the triangle between the point where the segments meet and the ends of both outer edges.
+\end{itemize}
+
+\begin{center}
+\includegraphics{graphics/line-caps.pdf}
+\end{center}
+
+\begin{center}
+\includegraphics{graphics/line-joins.pdf}
+\end{center}
+
+The lines that a command draws are the union of the areas that their segments, joins and caps cover, and are painted once, as a single shape: where they overlap, for example at joins, in tight curves, where a line crosses itself or another line of the same command, or where dashes meet, a translucent line is not blended twice. \emph{Outline Fill Rectangles} is the exception: it paints the outline of each rectangle on its own, after filling that rectangle.
+
+A line with round caps and round joins is the Minkowski sum of a circle with the line width as its diameter and the line after it has been shortened at its open ends.
+
+Other line ends can be encoded by changing the length of the line: SVG's round caps, which are centered on the end point, are round caps on a line that is extended by half of the line width, and its square caps are butt caps on a line that is extended by that much.
+
+The open ends of each command are:
+
+\begin{itemize}
+\item \emph{Draw Lines}: both ends of every line.
+\item \emph{Draw Line Strip}: the first and the last point.
+\item \emph{Draw Line Path} and \emph{Outline Fill Path}: the start and the end of every path segment, unless the segment ends with \emph{close path}. Then its last segment is joined to its first one instead.
+\item \emph{Draw Line Loop}, \emph{Outline Fill Polygon} and \emph{Outline Fill Rectangles}: none, all segments are joined.
+\end{itemize}
+
+If the line width changes along a path, each cap and join uses the line width at its point.
+
+A dashed line repeats its dash pattern along its length, measured along the segments, starting at the start of each line: every line of \emph{Draw Lines}, the first point of a strip, loop or polygon, the top left corner of each rectangle, going to the right first, and the start of each path segment. Each dash is drawn as a separate open line with the same \link{line-shape}{\texttt{LineShape}} as the line: it has the line's caps at both of its ends, so a round-capped dash also ends right at the ends of its cells, and its own segments are joined with the line's joins where it turns a corner. This also applies at the start of closed lines, where a dash that ends at the first point is not joined to a dash that starts there. A dash always has a length, so a drawn cell that would start exactly at the end of a line draws nothing. If the line width changes along a path, each dash uses the line width at each of its points.
 
 Lines that have a width less than a \emph{pixel} on the final display, they should be rendered as exactly on pixel wide. Otherwise lines might get invisible, jagged or otherwise incomplete.
 
@@ -1349,6 +1423,16 @@ Lines that have a width less than a \emph{pixel} on the final display, they shou
 \begin{itemize}
 \tightlist
 \item Initial release
+\end{itemize}
+
+\hypertarget{20}{%
+\subsection{2.0}\label{20}}
+
+\begin{itemize}
+\tightlist
+\item Added the \link{line-shape}{\texttt{LineShape}}: butt line caps and miter line joins.
+\item Added dashed lines to the \link{line-shape}{\texttt{LineShape}}.
+\item Defined round caps to end at the end point of the line, and the ends of version 1 lines as SVG's round caps.
 \end{itemize}
 
 \end{document}

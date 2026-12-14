@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="135" viewBox="0 0 320 135">
+  <!-- The same corner, 16 wide, joined round, miter, and miter beyond the limit of 4 (so bevelled). -->
+  <g style="fill:none;stroke:#CCCCCC;stroke-width:16;stroke-linecap:butt;stroke-miterlimit:4;">
+    <polyline style="stroke-linejoin:round;" points="20,105 60,35 100,105"/>
+    <polyline style="stroke-linejoin:miter;" points="130,105 170,35 210,105"/>
+    <polyline style="stroke-linejoin:miter;" points="245,105 260,25 275,105"/>
+  </g>
+  <g style="fill:none;stroke:#333333;stroke-width:1.5;stroke-linejoin:miter;stroke-miterlimit:10;">
+    <polyline points="20,105 60,35 100,105"/>
+    <polyline points="130,105 170,35 210,105"/>
+    <polyline points="245,105 260,25 275,105"/>
+  </g>
+  <g style="fill:#333333;stroke:none;">
+    <circle cx="60" cy="35" r="3"/>
+    <circle cx="170" cy="35" r="3"/>
+    <circle cx="260" cy="25" r="3"/>
+  </g>
+  <g style="fill:#333333;font-family:sans-serif;font-size:14px;text-anchor:middle;">
+    <text x="60" y="128">round</text>
+    <text x="170" y="128">miter</text>
+    <text x="260" y="128">bevelled</text>
+  </g>
+</svg>
